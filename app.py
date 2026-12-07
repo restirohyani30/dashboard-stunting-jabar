@@ -2,7 +2,6 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
-import urllib.request
 import json
 from theme.health_theme import register_health_theme, EXEC_PALETTE
 
@@ -14,14 +13,9 @@ st.set_page_config(
 )
 register_health_theme()
 
-# 2. Load GeoJSON Poligon Region Map 27 Kabupaten/Kota Jawa Barat (Cached)
+# 2. Load GeoJSON Poligon Region Map 27 Kabupaten/Kota Jawa Barat (Lokal Offline)
 @st.cache_data
 def load_jabar_geojson():
-    urls = [
-        "https://raw.githubusercontent.com/superpikar/indonesia-geojson/master/indonesia-kabupaten-kota.geojson",
-        "https://raw.githubusercontent.com/ardian28/GeoJson-Indonesia-38-Provinsi/main/Kabupaten/32_Jawa_Barat.geojson",
-        "https://raw.githubusercontent.com/Vizzuality/growasia_calculator/master/public/data/indonesia_districts.geojson"
-    ]
     kode_map = {
         "BOGOR": "KABUPATEN BOGOR",
         "SUKABUMI": "KABUPATEN SUKABUMI",
@@ -52,37 +46,33 @@ def load_jabar_geojson():
         "KOTA BANJAR": "KOTA BANJAR"
     }
 
-    for url in urls:
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=15) as response:
-                geojson = json.loads(response.read().decode("utf-8"))
-            valid_features = []
-            for feat in geojson.get("features", []):
-                props = feat.get("properties", {})
-                prov = str(props.get("PROVINSI") or props.get("NAME_1") or props.get("provinsi") or "").upper()
-                raw_name = str(
-                    props.get("KAB_KOTA")
-                    or props.get("KABKOT")
-                    or props.get("NAME_2")
-                    or props.get("name")
-                    or props.get("nama_kabupaten_kota")
-                    or ""
-                ).upper().strip()
+    try:
+        with open("data/jawa_barat.geojson", "r", encoding="utf-8") as f:
+            geojson = json.load(f)
 
-                if prov and "JAWA BARAT" not in prov and "WEST JAVA" not in prov and raw_name not in kode_map:
-                    continue
+        valid_features = []
+        for feat in geojson.get("features", []):
+            props = feat.get("properties", {})
+            raw_name = str(
+                props.get("shapeName")
+                or props.get("KAB_KOTA")
+                or props.get("NAME_2")
+                or ""
+            ).upper().strip()
 
-                std_name = kode_map.get(raw_name, raw_name)
-                if not std_name.startswith(("KABUPATEN ", "KOTA ")):
-                    std_name = f"KABUPATEN {std_name}"
-                if std_name in kode_map.values():
-                    feat["properties"]["nama_std"] = std_name
-                    valid_features.append(feat)
-            if len(valid_features) >= 25:
-                return {"type": "FeatureCollection", "features": valid_features}
-        except Exception:
-            continue
+            std_name = kode_map.get(raw_name, raw_name)
+            if not std_name.startswith(("KABUPATEN ", "KOTA ")):
+                std_name = f"KABUPATEN {std_name}"
+
+            if std_name in kode_map.values():
+                feat["properties"]["nama_std"] = std_name
+                valid_features.append(feat)
+
+        if len(valid_features) >= 25:
+            return {"type": "FeatureCollection", "features": valid_features}
+    except Exception:
+        pass
+
     return None
 
 @st.cache_data
@@ -752,4 +742,4 @@ with r3_c2:
 
 # 11. Eksplorasi Data Mentah
 with st.expander("📂 Lihat Tabel Data Gabungan Terfilter"):
-    st.dataframe(df_year.drop(columns=["nama_ringkas", "lat", "lon"]), use_container_width=True)
+    st.dataframe(df_year.drop(columns=["nama_ringkas", "lat", "lon"]), use_container_width=True, hide_index=True)
