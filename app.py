@@ -220,19 +220,26 @@ def style_fig(fig):
     )
     return fig
 
-def render_chart_header(chart_title, judul_popover, pengaruh_filter, deskripsi_chart):
-    """Judul chart di kiri; tombol '!' di kanan berisi pengaruh filter & penjelasan chart."""
-    col_title, col_icon = st.columns([0.92, 0.08], vertical_alignment="center")
+def render_chart_header(chart_title, pengaruh_filter, deskripsi_chart, judul_popover=None):
+    """Judul chart di kiri; tombol '!' di kanan berisi judul yang selaras, pengaruh filter & penjelasan chart."""
+    judul_info = judul_popover or chart_title
+    col_title, col_icon = st.columns([0.90, 0.10], vertical_alignment="center")
     with col_title:
         st.markdown(
             f"<div style='font-family:\"Plus Jakarta Sans\", sans-serif; font-size:16px; "
-            f"font-weight:700; color:{UI_THEME['title']}; line-height:1.35; margin-bottom:4px;'>"
+            f"font-weight:700; color:{UI_THEME['title']}; line-height:1.35;'>"
             f"{chart_title}</div>",
             unsafe_allow_html=True
         )
     with col_icon:
         with st.popover("!", help="Klik untuk melihat pengaruh filter & penjelasan grafik"):
-            st.markdown(f"#### ℹ️ {judul_popover}")
+            st.markdown(
+                f"<div style='font-family:\"Plus Jakarta Sans\", sans-serif; font-size:15px; "
+                f"font-weight:700; color:{UI_THEME['title']}; margin-bottom:8px; "
+                f"border-bottom:1px solid {UI_THEME['border']}; padding-bottom:6px;'>"
+                f"ℹ️ {judul_info}</div>",
+                unsafe_allow_html=True
+            )
             st.markdown(f"**🎛️ Pengaruh Filter:**\n{pengaruh_filter}")
             st.markdown(f"**📊 Apa yang Ditampilkan Grafik Ini:**\n{deskripsi_chart}")
 
@@ -451,21 +458,20 @@ c4.metric("Prevalensi Tertinggi", top_persen_wilayah)
 
 st.divider()
 
-# 7. Visualisasi 1 (Peta Spasial) & Visualisasi 2 (Bar Chart Terurut dari Tertinggi)
+# 7. Visualisasi 1 (Peta Spasial Scroll-Zoom Bebas) & Visualisasi 2 (Bar Chart Terurut dari Tertinggi)
 r1_c1, r1_c2 = st.columns([1.15, 1])
 
 with r1_c1:
     render_chart_header(
         chart_title=f"Sebaran Stunting di Jawa Barat ({filter_tahun})",
-        judul_popover="Peta Spasial Stunting Jawa Barat",
         pengaruh_filter="Dinamis mengikuti **Filter Tahun**, **Kategori Wilayah**, dan **Kabupaten/Kota**.",
-        deskripsi_chart="Menampilkan peta sebaran spasial stunting di 27 Kabupaten/Kota Jawa Barat menggunakan gradasi warna dari **Teal** (rendah), **Gold** (menengah), hingga **Coral** (tinggi). Arahkan kursor (*hover*) ke tiap wilayah untuk melihat detail prevalensi (%) dan jumlah absolutnya."
+        deskripsi_chart="Menampilkan peta sebaran spasial stunting di 27 Kabupaten/Kota Jawa Barat menggunakan gradasi warna dari **Teal** (rendah), **Gold** (menengah), hingga **Coral** (tinggi). Gunakan *scroll wheel* mouse untuk memperbesar (*zoom*) dan geser (*pan*) area peta."
     )
     color_col = "persentase_balita_stunting" if has_persen else "jumlah_balita_stunting"
     color_label = "Prevalensi (%)" if has_persen else "Jumlah (Anak)"
 
     if jabar_geojson is not None:
-        fig_map = px.choropleth(
+        fig_map = px.choropleth_map(
             df_year,
             geojson=jabar_geojson,
             locations="nama_kabupaten_kota",
@@ -481,17 +487,23 @@ with r1_c1:
             labels={
                 "persentase_balita_stunting": "Prevalensi (%)",
                 "jumlah_balita_stunting": "Jumlah (Anak)"
-            }
+            },
+            map_style="white-bg",
+            center={"lat": -6.92, "lon": 107.60},
+            zoom=6.6,
+            opacity=0.92
         )
         fig_map.update_traces(marker_line_width=1.2, marker_line_color=UI_THEME["map_line"])
 
         # Lapisan latar siluet seluruh 27 wilayah Jabar agar wilayah terfilter tidak terlihat melayang
         all_jabar_locs = [feat["properties"]["nama_std"] for feat in jabar_geojson["features"]]
-        base_map = px.choropleth(
+        base_map = px.choropleth_map(
             geojson=jabar_geojson,
             locations=all_jabar_locs,
             featureidkey="properties.nama_std",
-            color_discrete_sequence=[UI_THEME["map_land"]]
+            color_discrete_sequence=[UI_THEME["map_land"]],
+            map_style="white-bg",
+            opacity=0.55
         )
         base_map.update_traces(
             marker_line_width=0.8,
@@ -501,8 +513,6 @@ with r1_c1:
         )
         fig_map.add_trace(base_map.data[0])
         fig_map.data = (fig_map.data[1], fig_map.data[0])
-
-        fig_map.update_geos(fitbounds="geojson", visible=False, bgcolor="rgba(0,0,0,0)")
     else:
         fig_map = px.scatter_geo(
             df_year,
@@ -529,6 +539,11 @@ with r1_c1:
     fig_map.update_layout(
         height=430,
         margin=dict(l=10, r=10, t=15, b=15),
+        map=dict(
+            style="white-bg",
+            center={"lat": -6.92, "lon": 107.60},
+            zoom=6.6
+        ),
         coloraxis_colorbar=dict(
             title=dict(text=color_label, font=dict(color=UI_THEME["text"])),
             tickfont=dict(color=UI_THEME["muted"]),
@@ -536,13 +551,12 @@ with r1_c1:
             len=0.75
         )
     )
-    st.plotly_chart(style_fig(fig_map), use_container_width=True, theme=None)
+    st.plotly_chart(style_fig(fig_map), use_container_width=True, theme=None, config={"scrollZoom": True})
     st.caption("**Temuan Utama:** Wilayah bagian timur dan selatan Jawa Barat cenderung berada pada zona prevalensi tertinggi dibanding wilayah Bodebek.")
 
 with r1_c2:
     render_chart_header(
         chart_title=f"10 Wilayah Kasus Stunting Tertinggi ({filter_tahun})",
-        judul_popover="Horizontal Bar Chart Peringkat Wilayah",
         pengaruh_filter="Dinamis mengikuti **Filter Tahun**, **Kategori Wilayah**, dan **Kabupaten/Kota**.",
         deskripsi_chart="Menampilkan peringkat 10 wilayah dengan jumlah absolut anak stunting terbanyak (satuan orang) yang diurutkan dari nilai tertinggi di posisi atas, dengan pembeda warna untuk status administratif **Kabupaten** dan **Kota**."
     )
@@ -580,7 +594,6 @@ r2_c1, r2_c2 = st.columns(2)
 with r2_c1:
     render_chart_header(
         chart_title="Tren Jumlah Balita Stunting (2014–2025)",
-        judul_popover="Multi-Series Line Chart Tren Waktu",
         pengaruh_filter="**Tidak terpengaruh Filter Tahun** (selalu menampilkan deret waktu penuh 2014–2025), namun **terpengaruh Filter Kategori Wilayah** dan **Kabupaten/Kota**.",
         deskripsi_chart="Menampilkan grafik garis deret waktu (*time-series*) yang melacak perubahan akumulasi jumlah balita stunting dari tahun 2014 hingga 2025 secara terpisah antara kelompok **Kabupaten** dan **Kota**."
     )
@@ -612,7 +625,6 @@ with r2_c1:
 with r2_c2:
     render_chart_header(
         chart_title=f"Jumlah Kasus vs Prevalensi Stunting ({filter_tahun})",
-        judul_popover="Scatter Plot Komparasi Absolut vs Relatif",
         pengaruh_filter="Dinamis mengikuti **Filter Tahun** (khusus 2014–2024), **Kategori Wilayah**, dan **Kabupaten/Kota**.",
         deskripsi_chart="Menampilkan plot sebar dua dimensi yang memetakan hubungan antara **Jumlah Balita Stunting** (sumbu horizontal X) dan **Persentase Prevalensi** (sumbu vertikal Y), dengan ukuran lingkaran yang merepresentasikan besar populasi kasus."
     )
@@ -649,7 +661,6 @@ st.divider()
 # 9. Visualisasi 5 (Heatmap Perkembangan Prevalensi Lintas Tahun - Urut Abjad)
 render_chart_header(
     chart_title="Persentase Stunting per Wilayah (2014–2024)",
-    judul_popover="Annotated Heatmap Historis",
     pengaruh_filter="**Tidak terpengaruh Filter Tahun** (selalu menampilkan seluruh kolom 2014–2024), namun **terpengaruh Filter Kategori Wilayah** dan **Kabupaten/Kota**.",
     deskripsi_chart="Menampilkan matriks intensitas warna lintas tahun (2014–2024) yang berisi angka persentase prevalensi (%) untuk setiap Kabupaten/Kota, disusun secara alfabetis (A–Z) dari atas ke bawah."
 )
@@ -688,7 +699,6 @@ r3_c1, r3_c2 = st.columns(2)
 with r3_c1:
     render_chart_header(
         chart_title="Sebaran Prevalensi Stunting Tahunan (2014–2024)",
-        judul_popover="Box Plot Distribusi Statistik",
         pengaruh_filter="**Tidak terpengaruh Filter Tahun** (menampilkan sebaran lintas tahun 2014–2024), namun **terpengaruh Filter Kategori Wilayah** dan **Kabupaten/Kota**.",
         deskripsi_chart="Menampilkan ringkasan sebaran statistik prevalensi antar-wilayah tiap tahun berupa nilai median (garis tengah kotak), rentang antarkuartil 25%–75% (badan kotak), serta titik distribusi individual setiap daerah."
     )
@@ -718,7 +728,6 @@ with r3_c1:
 with r3_c2:
     render_chart_header(
         chart_title=f"Perubahan Kasus Stunting ({filter_tahun - 1} → {filter_tahun})" if filter_tahun > 2014 else "Perubahan Kasus Stunting Tahunan",
-        judul_popover="Diverging Bar Chart Perubahan Tahunan",
         pengaruh_filter="Dinamis mengikuti **Filter Tahun** (menghitung selisih terhadap `Tahun - 1`), **Kategori Wilayah**, dan **Kabupaten/Kota**.",
         deskripsi_chart="Menampilkan grafik batang dua arah (*diverging bar*) yang mengukur selisih perubahan jumlah balita stunting dibandingkan satu tahun sebelumnya, dengan garis vertikal `0` sebagai batas pemisah kenaikan (kanan) dan penurunan (kiri)."
     )
