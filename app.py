@@ -456,7 +456,7 @@ c2.metric("Rata-Rata Prevalensi", f"{avg_persen:.2f}%" if has_persen else "Belum
 c3.metric("Beban Kasus Tertinggi", top_jumlah_wilayah)
 c4.metric("Prevalensi Tertinggi", top_persen_wilayah)
 
-st.divider()
+st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
 
 # 7. Visualisasi 1 (Peta Spasial Scroll-Zoom Bebas) & Visualisasi 2 (Bar Chart Terurut dari Tertinggi)
 r1_c1, r1_c2 = st.columns([1.15, 1])
@@ -586,7 +586,7 @@ with r1_c2:
     st.plotly_chart(style_fig(fig_bar), use_container_width=True, theme=None)
     st.caption("**Temuan Utama:** Wilayah Kabupaten berpopulasi besar (seperti Kab. Garut, Kab. Bandung, dan Kab. Sukabumi) menyumbang jumlah kasus absolut tertinggi.")
 
-st.divider()
+st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
 
 # 8. Visualisasi 3 (Line Chart Tren Waktu) & Visualisasi 4 (Scatter Plot)
 r2_c1, r2_c2 = st.columns(2)
@@ -656,7 +656,7 @@ with r2_c2:
     else:
         st.warning("Scatter plot perbandingan persentase vs jumlah tersedia untuk tahun 2014–2024.")
 
-st.divider()
+st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
 
 # 9. Visualisasi 5 (Heatmap Perkembangan Prevalensi Lintas Tahun - Urut Abjad)
 render_chart_header(
@@ -690,10 +690,9 @@ fig_heat.update_layout(
 st.plotly_chart(style_fig(fig_heat), use_container_width=True, theme=None)
 st.caption("**Temuan Utama:** Pergeseran warna secara horizontal dari Coral/Gold pada 2014–2018 menjadi dominan Teal setelah 2021 menunjukkan penurunan prevalensi yang merata.")
 
-st.divider()
+st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
 
-# 10. Visualisasi Tambahan: Box Plot Distribusi & Diverging Bar Chart (Perubahan YoY)
-st.subheader("Analisis Distribusi Wilayah & Perubahan Tahunan")
+# 10. Visualisasi 6 (Box Plot Distribusi) & Visualisasi 7 (Diverging Bar Chart Perubahan YoY)
 r3_c1, r3_c2 = st.columns(2)
 
 with r3_c1:
