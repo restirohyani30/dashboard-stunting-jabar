@@ -463,12 +463,12 @@ r1_c1, r1_c2 = st.columns([1.15, 1])
 
 with r1_c1:
     render_chart_header(
-        chart_title=f"Sebaran Stunting di Jawa Barat ({filter_tahun})",
+        chart_title=f"Sebaran Jumlah Stunting di Jawa Barat ({filter_tahun})",
         pengaruh_filter="Dinamis mengikuti **Filter Tahun**, **Kategori Wilayah**, dan **Kabupaten/Kota**.",
-        deskripsi_chart="Menampilkan peta sebaran spasial stunting di 27 Kabupaten/Kota Jawa Barat menggunakan gradasi warna dari **Teal** (rendah), **Gold** (menengah), hingga **Coral** (tinggi). Gunakan *scroll wheel* mouse untuk memperbesar (*zoom*) dan geser (*pan*) area peta."
+        deskripsi_chart="Menampilkan peta sebaran geografis **jumlah absolut balita stunting (anak)** di 27 Kabupaten/Kota Jawa Barat menggunakan gradasi warna dari **Teal** (rendah), **Gold** (menengah), hingga **Coral** (tinggi). Gunakan *scroll wheel* mouse untuk memperbesar (*zoom*) dan geser (*pan*) area peta."
     )
-    color_col = "persentase_balita_stunting" if has_persen else "jumlah_balita_stunting"
-    color_label = "Prevalensi (%)" if has_persen else "Jumlah (Anak)"
+    color_col = "jumlah_balita_stunting"
+    color_label = "Jumlah (Anak)"
 
     if jabar_geojson is not None:
         fig_map = px.choropleth_map(
@@ -480,12 +480,10 @@ with r1_c1:
             hover_name="nama_ringkas",
             hover_data={
                 "nama_kabupaten_kota": False,
-                "jumlah_balita_stunting": ":,",
-                "persentase_balita_stunting": True
+                "jumlah_balita_stunting": ":,"
             },
             color_continuous_scale=[EXEC_PALETTE["teal"], EXEC_PALETTE["gold"], EXEC_PALETTE["coral"]],
             labels={
-                "persentase_balita_stunting": "Prevalensi (%)",
                 "jumlah_balita_stunting": "Jumlah (Anak)"
             },
             map_style="white-bg",
@@ -521,10 +519,10 @@ with r1_c1:
             size="jumlah_balita_stunting",
             color=color_col,
             hover_name="nama_ringkas",
-            hover_data={"jumlah_balita_stunting": ":,", "persentase_balita_stunting": True, "lat": False, "lon": False},
+            hover_data={"jumlah_balita_stunting": ":,", "lat": False, "lon": False},
             color_continuous_scale=[EXEC_PALETTE["teal"], EXEC_PALETTE["gold"], EXEC_PALETTE["coral"]],
             size_max=28,
-            labels={"persentase_balita_stunting": "Prevalensi (%)", "jumlah_balita_stunting": "Jumlah (Anak)"}
+            labels={"jumlah_balita_stunting": "Jumlah (Anak)"}
         )
         fig_map.update_geos(
             center=dict(lat=-6.95, lon=107.60),
@@ -552,7 +550,7 @@ with r1_c1:
         )
     )
     st.plotly_chart(style_fig(fig_map), use_container_width=True, theme=None, config={"scrollZoom": True})
-    st.caption("**Temuan Utama:** Wilayah bagian timur dan selatan Jawa Barat cenderung berada pada zona prevalensi tertinggi dibanding wilayah Bodebek.")
+    st.caption("**Temuan Utama:** Wilayah Kabupaten dengan populasi besar di Jawa Barat bagian selatan dan tengah (seperti Kab. Garut, Kab. Bandung, dan Kab. Sukabumi) memiliki konsentrasi jumlah balita stunting tertinggi.")
 
 with r1_c2:
     render_chart_header(
