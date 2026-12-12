@@ -14,7 +14,7 @@ Aplikasi web interaktif berbasis Python dan Streamlit untuk menganalisis tren mu
 
 ## Sumber Dataset & Sitasi Resmi
 1. Dinas Kesehatan Provinsi Jawa Barat. *Persentase Balita Stunting Berdasarkan Kabupaten/Kota di Jawa Barat (2014–2024)*. Open Data Jabar ( https://galura.jabarprov.go.id/dataset/persentase-balita-stunting-berdasarkan-kabupatenkota-di-jawa-barat ).
-2. Dinas Kesehatan Provinsi Jawa Barat. *Jumlah Balita Stunting Berdasarkan Kabupaten/Kota di Jawa Barat (2014–2025)*. Open Data Jabar ( https://galura.jabarprov.go.id/dataset/jumlah-balita-stunting-berdasarkan-kabupatenkota-di-jawa-barathttps://galura.jabarprov.go.id/dataset/jumlah-balita-stunting-berdasarkan-kabupatenkota-di-jawa-barat ).
+2. Dinas Kesehatan Provinsi Jawa Barat. *Jumlah Balita Stunting Berdasarkan Kabupaten/Kota di Jawa Barat (2014–2025)*. Open Data Jabar ( https://galura.jabarprov.go.id/dataset/jumlah-balita-stunting-berdasarkan-kabupatenkota-di-jawa-barat ).
 
 ## Cara Menjalankan Aplikasi di Lokal
 ```bash
